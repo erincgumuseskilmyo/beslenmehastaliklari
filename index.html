@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Çiftlik Kliniği — Beslenme Hastalıkları</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="oyun">
+
+  <!-- ================= ÖĞRENCİ GİRİŞİ ================= -->
+  <section class="sahne sahne-giris aktif" id="sahneGiris">
+    <form class="giris-kart" id="girisForm" novalidate>
+      <p class="menu-ust">Veteriner Sağlık Teknikeri Simülasyonu</p>
+      <h1>ÇİFTLİK KLİNİĞİ</h1>
+      <p class="menu-alt">Çiftlik Hayvanlarında Beslenme Hastalıkları — ödev sınavı</p>
+
+      <div class="giris-alanlar">
+        <label>Ad
+          <input type="text" id="ogrAd" autocomplete="off" maxlength="40" required>
+        </label>
+        <label>Soyad
+          <input type="text" id="ogrSoyad" autocomplete="off" maxlength="40" required>
+        </label>
+        <label class="genis">Öğrenci Numarası
+          <input type="text" id="ogrNo" inputmode="numeric" autocomplete="off" maxlength="15" required>
+        </label>
+      </div>
+
+      <label class="giris-onay">
+        <input type="checkbox" id="ogrOnay">
+        <span>Oyunda aldığım nota itiraz etmeyeceğimi ve kopya çekmeyeceğimi kabul ediyorum.</span>
+      </label>
+
+      <p class="giris-uyari gizli" id="girisUyari"></p>
+      <button type="submit" class="btn btn-birincil" id="btnGiris" disabled>Giriş Yap</button>
+      <p class="giris-not">
+        Sınav süresi <b id="girisSure">30</b> dakikadır ve menüdeki
+        <b>Göreve Başla</b> düğmesine bastığın an işlemeye başlar.
+      </p>
+    </form>
+  </section>
+
+  <!-- ================= MENÜ ================= -->
+  <section class="sahne sahne-menu" id="sahneMenu">
+    <div class="menu-kart">
+      <p class="menu-ust">Veteriner Sağlık Teknikeri Simülasyonu</p>
+      <h1>ÇİFTLİK KLİNİĞİ</h1>
+      <p class="menu-alt">Çiftlik Hayvanlarında Beslenme Hastalıkları</p>
+      <p class="menu-ogrenci" id="menuOgrenci"></p>
+
+      <div class="menu-butonlar">
+        <button class="btn btn-birincil" id="btnBasla">Göreve Başla</button>
+        <button class="btn" id="btnNasil">Nasıl Oynanır?</button>
+        <button class="btn" id="btnKaynaklar">Kaynaklar</button>
+      </div>
+
+      <label class="ses-secim">
+        <input type="checkbox" id="sesAcik" checked> Ses efektleri açık
+      </label>
+    </div>
+  </section>
+
+  <!-- ================= DÜNYA (gezilebilir sahne) ================= -->
+  <section class="sahne sahne-dunya" id="sahneDunya">
+    <header class="ust-bar">
+      <div class="ust-sol">
+        <span class="rozet" id="dunyaRozet">KLİNİK</span>
+        <span id="dunyaDurum">Telefon çalıyor…</span>
+      </div>
+      <div class="ust-sag">
+        <span class="sure-kutu sinav" id="sinavDunya"></span>
+        <span class="sure-kutu" id="sureDunya"></span>
+        <button class="btn btn-kucuk" data-rehber>Rehber</button>
+        <button class="btn btn-kucuk gizli" id="btnDefter"><span class="ikon" data-ikon="ui_notebook"></span> Defter</button>
+        <button class="btn btn-kucuk gizli" id="btnCanta2"><span class="ikon" data-ikon="ui_bag"></span> Çanta</button>
+        <button class="btn btn-kucuk btn-birincil gizli" id="btnTeshisEkrani">Teşhis ve Tedavi</button>
+      </div>
+    </header>
+
+    <div class="dunya-tuval-kap">
+      <canvas id="tuval" aria-label="Oyun sahnesi"></canvas>
+      <div class="etkilesim-ipucu gizli" id="etkilesimIpucu">[E]</div>
+    </div>
+
+    <div class="dunya-alt">
+      <span class="tus"><b>W A S D</b> / <b>← ↑ → ↓</b> hareket</span>
+      <span class="tus"><b>E</b> veya <b>tıkla</b> etkileşim</span>
+    </div>
+  </section>
+
+  <!-- ================= MUAYENE ================= -->
+  <section class="sahne sahne-muayene" id="sahneMuayene">
+    <header class="ust-bar">
+      <div class="ust-sol"><span class="rozet">MUAYENE</span> <span id="muayeneDurum"></span></div>
+      <div class="ust-sag">
+        <span class="sure-kutu sinav" id="sinavMuayene"></span>
+        <span class="sure-kutu" id="sureMuayene"></span>
+        <button class="btn btn-kucuk" data-rehber>Rehber</button>
+        <button class="btn btn-kucuk" id="btnMuayeneKapat">Çiftliğe Dön</button>
+      </div>
+    </header>
+
+    <div class="muayene-govde">
+      <div class="muayene-sol">
+        <div class="hayvan-sahne" id="hayvanSahne">
+          <div class="hayvan-gorsel" id="hayvanGorsel">
+            <canvas id="hayvanTuval"></canvas>
+            <div class="bolge-katman" id="bolgeKatman"></div>
+          </div>
+        </div>
+        <div class="bolge-anahtar" id="bolgeAnahtar" aria-label="Muayene bölgeleri"></div>
+        <p class="muayene-ipucu">Önce <b>alet</b> seç, sonra hayvanın üzerindeki <b>bölgeye</b> tıkla.</p>
+      </div>
+
+      <aside class="muayene-sag">
+        <h3>Seçili Alet</h3>
+        <div class="secili-alet" id="seciliAlet">
+          <span class="ikon ikon-lg" data-ikon="ui_hand"></span>
+          <div><b>Elle Muayene</b><small>İnspeksiyon ve palpasyon</small></div>
+        </div>
+
+        <h3>Çantandaki Aletler</h3>
+        <div class="alet-listesi" id="aletListesi"></div>
+
+        <h3>Bulgular</h3>
+        <div class="bulgu-akisi" id="bulguAkisi"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= TEŞHİS ================= -->
+  <section class="sahne sahne-teshis" id="sahneTeshis">
+    <header class="ust-bar">
+      <div class="ust-sol"><span class="rozet">TEŞHİS</span> <span>Topladığın bulgulara göre bir teşhis seç</span></div>
+      <div class="ust-sag">
+        <span class="sure-kutu sinav" id="sinavTeshis"></span>
+        <span class="sure-kutu" id="sureTeshis"></span>
+        <button class="btn btn-kucuk" data-rehber>Rehber</button>
+        <button class="btn btn-kucuk" id="btnDefter2"><span class="ikon" data-ikon="ui_notebook"></span> Defter</button>
+        <button class="btn btn-kucuk" id="btnTeshisGeri">Çiftliğe Dön</button>
+      </div>
+    </header>
+    <div class="teshis-govde">
+      <div class="teshis-liste" id="teshisListe"></div>
+      <div class="teshis-onay">
+        <div id="teshisSecim" class="teshis-secim-yazi">Henüz teşhis seçmedin.</div>
+        <button class="btn btn-birincil" id="btnTedaviyeGec" disabled>Tedaviye Geç</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TEDAVİ ================= -->
+  <section class="sahne sahne-tedavi" id="sahneTedavi">
+    <header class="ust-bar">
+      <div class="ust-sol"><span class="rozet">TEDAVİ</span> <span>Uygulayacağın işlemleri işaretle</span></div>
+      <div class="ust-sag">
+        <span class="sure-kutu sinav" id="sinavTedavi"></span>
+        <span class="sure-kutu" id="sureTedavi"></span>
+        <button class="btn btn-kucuk" data-rehber>Rehber</button>
+        <button class="btn btn-kucuk" id="btnDefter3"><span class="ikon" data-ikon="ui_notebook"></span> Defter</button>
+        <button class="btn btn-kucuk" id="btnTedaviGeri">Teşhise Dön</button>
+      </div>
+    </header>
+    <div class="tedavi-govde">
+      <div class="tedavi-liste" id="tedaviListe"></div>
+      <div class="tedavi-onay">
+        <div id="tedaviSecim" class="teshis-secim-yazi">0 işlem seçildi.</div>
+        <button class="btn btn-birincil" id="btnTedaviUygula" disabled>Tedaviyi Uygula</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SONUÇ ================= -->
+  <section class="sahne sahne-sonuc" id="sahneSonuc">
+    <div class="sonuc-kart" id="sonucKart"></div>
+  </section>
+
+  <!-- ================= MALZEME DOLABI (katman) ================= -->
+  <div class="dolap-katman gizli" id="dolapKatman">
+    <div class="dolap">
+      <div class="dolap-baslik">
+        <h2>Klinik Malzeme Dolabı</h2>
+        <button class="kapat" id="dolapKapat" aria-label="Kapat">×</button>
+      </div>
+      <div class="kategori-sekmeleri" id="kategoriSekmeleri"></div>
+      <div class="dolap-raf" id="dolapRaf"></div>
+    </div>
+
+    <aside class="canta-panel">
+      <h3><span class="ikon" data-ikon="ui_bag"></span> Çanta <span class="canta-sayac" id="cantaSayac">0/12</span></h3>
+      <ul class="canta-liste" id="cantaListe"></ul>
+      <p class="canta-not">Çantanda en fazla <b>12</b> malzeme taşıyabilirsin. Çiftlikte yalnızca yanına aldıklarını kullanabilirsin.</p>
+      <button class="btn btn-birincil" id="btnCantayiKapat">Çantayı Hazırla</button>
+    </aside>
+  </div>
+
+  <!-- ================= DİYALOG / MODAL ================= -->
+  <div class="ortu gizli" id="ortu"></div>
+
+  <div class="diyalog gizli" id="diyalog">
+    <div class="diyalog-kafa">
+      <div class="diyalog-avatar" id="diyalogAvatar"></div>
+      <div class="diyalog-isim" id="diyalogIsim">—</div>
+      <button class="kapat" id="diyalogKapat" aria-label="Kapat">×</button>
+    </div>
+    <div class="diyalog-govde">
+      <div class="diyalog-portre gizli" id="diyalogPortre"></div>
+      <div class="diyalog-sutun">
+        <div class="diyalog-metin" id="diyalogMetin"></div>
+        <div class="diyalog-secenekler" id="diyalogSecenekler"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal gizli" id="modal">
+    <div class="modal-kafa">
+      <h2 id="modalBaslik">Başlık</h2>
+      <button class="kapat" id="modalKapat" aria-label="Kapat">×</button>
+    </div>
+    <div class="modal-govde" id="modalGovde"></div>
+  </div>
+
+  <div class="bildirim-kutu" id="bildirimKutu"></div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/data-ikonlar.js"></script>
+<script src="js/data-items.js"></script>
+<script src="js/data-cases.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
