@@ -15,5 +15,5 @@ const AYAR = {
 
      Örnek:
      kayitAdresi: "https://script.google.com/macros/s/AKfy.../exec"  */
-  kayitAdresi: ""
+  kayitAdresi: "https://script.google.com/macros/s/AKfycbw1dnyZ-tUV5H-Smksqwshp0PNKx1elL6RzTPnwP_HisyOrwg4QlcpL1tw-RZy3vdhUJw/exec"
 };
