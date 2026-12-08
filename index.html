@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Çiftlik Kliniği — Beslenme Hastalıkları</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -88,6 +88,20 @@
     <div class="dunya-alt">
       <span class="tus"><b>W A S D</b> / <b>← ↑ → ↓</b> hareket</span>
       <span class="tus"><b>E</b> veya <b>tıkla</b> etkileşim</span>
+    </div>
+
+    <div class="mobil-kontroller" id="mobilKontroller" aria-label="Dokunmatik kontroller">
+      <div class="dpad" id="mobilDpad" aria-label="Yön tuşları">
+        <button type="button" class="dpad-btn dpad-yukari" data-yon="yukari" aria-label="Yukarı">▲</button>
+        <button type="button" class="dpad-btn dpad-sol" data-yon="sol" aria-label="Sol">◀</button>
+        <span class="dpad-orta" aria-hidden="true"></span>
+        <button type="button" class="dpad-btn dpad-sag" data-yon="sag" aria-label="Sağ">▶</button>
+        <button type="button" class="dpad-btn dpad-asagi" data-yon="asagi" aria-label="Aşağı">▼</button>
+      </div>
+      <button type="button" class="btn btn-birincil mobil-etkilesim" id="btnMobilEtkilesim" disabled>
+        <span class="ikon" data-ikon="ui_hand"></span>
+        <span class="mobil-etkilesim-yazi" id="mobilEtkilesimYazi">Etkileşim</span>
+      </button>
     </div>
   </section>
 

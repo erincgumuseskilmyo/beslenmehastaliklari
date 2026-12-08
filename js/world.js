@@ -196,6 +196,8 @@ let adimSayaci = 0;
 let hazir = false;
 let etkilesimGeriCagirim = null;   // (varlikId) => void
 let ipucuEl = null;
+let mobilEtkilesimBtn = null, mobilEtkilesimYazi = null, mobilDpadEl = null;
+let mobilYon = { yukari:false, asagi:false, sol:false, sag:false };
 
 /* ---------------- Yükleme ---------------- */
 function yukle(bitti){
@@ -260,7 +262,7 @@ function onbellekKur(){
 }
 
 /* ---------------- Kurulum ---------------- */
-function kur(canvas, ipucuElemani, etkilesim){
+function kur(canvas, ipucuElemani, etkilesim, mobilKontrol){
   cv = canvas;
   cv.width = EN; cv.height = BOY;
   ctx = cv.getContext("2d");
@@ -268,10 +270,81 @@ function kur(canvas, ipucuElemani, etkilesim){
   ipucuEl = ipucuElemani;
   etkilesimGeriCagirim = etkilesim;
 
+  if (mobilKontrol){
+    mobilEtkilesimBtn = mobilKontrol.btn || null;
+    mobilEtkilesimYazi = mobilKontrol.yazi || null;
+    mobilDpadEl = mobilKontrol.dpad || null;
+    if (mobilEtkilesimBtn){
+      mobilEtkilesimBtn.addEventListener("click", () => {
+        if (calisiyor) etkilesimYap();
+      });
+    }
+    if (mobilDpadEl) dpadBagla(mobilDpadEl);
+  }
+
   addEventListener("keydown", tusBas);
   addEventListener("keyup", tusBirak);
-  cv.addEventListener("click", tikla);
-  addEventListener("blur", () => { tuslar = {}; });
+  let baslangicNokta = null;
+  cv.addEventListener("pointerdown", (ev) => {
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    baslangicNokta = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+  });
+  cv.addEventListener("pointerup", (ev) => {
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    if (baslangicNokta && baslangicNokta.id === ev.pointerId){
+      const mes = Math.hypot(ev.clientX - baslangicNokta.x, ev.clientY - baslangicNokta.y);
+      baslangicNokta = null;
+      if (mes < 28) tikla(ev);
+    } else {
+      tikla(ev);
+    }
+  });
+  cv.addEventListener("pointercancel", () => { baslangicNokta = null; });
+  addEventListener("blur", tuslariSifirla);
+}
+
+function mobilYonSifirla(){
+  mobilYon = { yukari:false, asagi:false, sol:false, sag:false };
+  if (mobilDpadEl) mobilDpadEl.querySelectorAll(".dpad-btn").forEach(b => b.classList.remove("basili"));
+}
+
+function tuslariSifirla(){
+  tuslar = {};
+  mobilYonSifirla();
+}
+
+function dpadBagla(dpad){
+  let aktifId = null;
+  function guncelle(ev){
+    const r = dpad.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const dx = ev.clientX - cx, dy = ev.clientY - cy;
+    const esik = Math.max(12, r.width * 0.14);
+    mobilYon.sol    = dx < -esik;
+    mobilYon.sag    = dx > esik;
+    mobilYon.yukari = dy < -esik;
+    mobilYon.asagi  = dy > esik;
+    dpad.querySelectorAll("[data-yon]").forEach(b => {
+      b.classList.toggle("basili", !!mobilYon[b.dataset.yon]);
+    });
+  }
+  function birak(ev){
+    if (aktifId !== null && ev.pointerId !== undefined && ev.pointerId !== aktifId) return;
+    aktifId = null;
+    mobilYonSifirla();
+  }
+  dpad.addEventListener("pointerdown", (ev) => {
+    ev.preventDefault();
+    aktifId = ev.pointerId;
+    try{ dpad.setPointerCapture(ev.pointerId); }catch(e){}
+    guncelle(ev);
+  });
+  dpad.addEventListener("pointermove", (ev) => {
+    if (aktifId === ev.pointerId) guncelle(ev);
+  });
+  dpad.addEventListener("pointerup", birak);
+  dpad.addEventListener("pointercancel", birak);
+  dpad.addEventListener("lostpointercapture", () => { aktifId = null; mobilYonSifirla(); });
 }
 
 function tusBas(e){
@@ -410,10 +483,10 @@ function guncelle(dt){
   if (!oyuncu) return;
   let dx = 0, dy = 0;
 
-  if (tuslar["arrowleft"]  || tuslar["a"]) dx -= 1;
-  if (tuslar["arrowright"] || tuslar["d"]) dx += 1;
-  if (tuslar["arrowup"]    || tuslar["w"]) dy -= 1;
-  if (tuslar["arrowdown"]  || tuslar["s"]) dy += 1;
+  if (tuslar["arrowleft"]  || tuslar["a"] || mobilYon.sol)    dx -= 1;
+  if (tuslar["arrowright"] || tuslar["d"] || mobilYon.sag)    dx += 1;
+  if (tuslar["arrowup"]    || tuslar["w"] || mobilYon.yukari) dy -= 1;
+  if (tuslar["arrowdown"]  || tuslar["s"] || mobilYon.asagi)  dy += 1;
 
   if (dx || dy) oyuncu.hedef = null;          // klavye hedefi iptal eder
 
@@ -482,12 +555,17 @@ function etkilesimYap(){
 }
 
 function ipucuGuncelle(v){
-  if (!ipucuEl) return;
-  if (v){
-    ipucuEl.textContent = `[E] ${v.etiket}`;
-    ipucuEl.classList.remove("gizli");
-  } else {
-    ipucuEl.classList.add("gizli");
+  if (ipucuEl){
+    if (v){
+      ipucuEl.textContent = `[E] ${v.etiket}`;
+      ipucuEl.classList.remove("gizli");
+    } else {
+      ipucuEl.classList.add("gizli");
+    }
+  }
+  if (mobilEtkilesimBtn){
+    mobilEtkilesimBtn.disabled = !v;
+    if (mobilEtkilesimYazi) mobilEtkilesimYazi.textContent = v ? v.etiket : "Etkileşim";
   }
 }
 
@@ -689,7 +767,7 @@ return {
     const v = varliklar.find(v => v.id === id);
     if (v) v.etiket = etiket;
   },
-  tuslariSifirla(){ tuslar = {}; },
+  tuslariSifirla,
   /* hata ayıklama / test için anlık durum */
   durum(){
     return oyuncu ? {

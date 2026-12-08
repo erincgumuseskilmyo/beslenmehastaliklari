@@ -30,6 +30,7 @@ const KADIN_SAHIPLER = ["Emine Hanım","Nuray Hanım","Ayşe Hanım","Zeynep Han
 /* ---------------- Kısa yollar ---------------- */
 const $  = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
+const mobilMi = () => window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 const ikonYolu   = (ad) => `assets/img/icons/${ad}.png`;
 const renkliYolu = (ad) => `assets/img/ekipman/${ad}.png`;
 
@@ -385,7 +386,9 @@ function etkilesim(id){
 function klinigeGir(){
   Dunya.sahneAyarla("klinik");
   $("#dunyaRozet").textContent = "KLİNİK";
-  $("#dunyaDurum").textContent = "Telefon çalıyor — telefona git ve [E] ile aç";
+  $("#dunyaDurum").textContent = mobilMi()
+    ? "Telefon çalıyor — telefona yaklaşıp Etkileşim butonuna dokun"
+    : "Telefon çalıyor — telefona git ve [E] ile aç";
   ["#btnDefter","#btnCanta2","#btnTeshisEkrani"].forEach(s => $(s).classList.add("gizli"));
   sahneAc("sahneDunya");
   sureYaz();
@@ -411,7 +414,9 @@ function telefonuAc(){
         $("#dunyaDurum").textContent =
           `Hasta: ${D.vaka.hayvanAd} — malzeme dolabına git, çantanı hazırla`;
         Dunya.varlikAktif("dolap", true);
-        bildir("Malzeme dolabı açıldı. Dolaba yaklaşıp [E] tuşuna bas.");
+        bildir(mobilMi()
+          ? "Malzeme dolabı açıldı. Dolaba yaklaşıp Etkileşim butonuna dokun."
+          : "Malzeme dolabı açıldı. Dolaba yaklaşıp [E] tuşuna bas.");
       }}],
     sahipPortresi()
   );
@@ -433,7 +438,9 @@ function dolabiKapat(){
   if (D.canta.length){
     Dunya.varlikAktif("kapi", true);
     $("#dunyaDurum").textContent = "Çanta hazır — çıkış kapısından çiftliğe git";
-    bildir("Çıkış kapısı açıldı. Kapıya yaklaşıp [E] tuşuna bas.");
+    bildir(mobilMi()
+      ? "Çıkış kapısı açıldı. Kapıya yaklaşıp Etkileşim butonuna dokun."
+      : "Çıkış kapısı açıldı. Kapıya yaklaşıp [E] tuşuna bas.");
   }
 }
 
@@ -588,6 +595,7 @@ function muayeneAc(){
   $("#muayeneDurum").textContent = `${v.hayvanAd} — bölge ve alet seçerek muayene et`;
   muayeneGorselBilgisi = Dunya.hayvanCiz($("#hayvanTuval"), v.tur, v.hayvanIkon);
   muayeneGorselBoyutlandir();
+  requestAnimationFrame(() => { if (muayeneGorselBilgisi) muayeneGorselBoyutlandir(); });
   bolgeleriCiz();
   aletleriCiz();
   bulgulariCiz();
@@ -626,6 +634,9 @@ function bolgeleriCiz(){
 
 window.addEventListener("resize", () => {
   if (muayeneGorselBilgisi) muayeneGorselBoyutlandir();
+});
+window.addEventListener("orientationchange", () => {
+  setTimeout(() => { if (muayeneGorselBilgisi) muayeneGorselBoyutlandir(); }, 150);
 });
 
 function aletleriCiz(){
@@ -1065,7 +1076,7 @@ DEĞERLENDİRME
    ========================================================= */
 const REHBER_ADIMLARI = [
   { baslik:"Hoş geldin", metin:`<p>Merhaba! Ben veteriner hekim rehberin. Bu oyunda bir veteriner sağlık teknikeri olarak ihbarı değerlendirip hasta hayvana yardım edeceksin.</p><p>Kontrolleri ve görev sırasını birlikte gözden geçirelim.</p>` },
-  { baslik:"Kontroller", metin:`<p>Teknikeri <b>W, A, S, D</b> veya <b>ok tuşlarıyla</b> hareket ettir. Sahnede bir yere tıklarsan karakter oraya yürür.</p><p>Bir kişiye veya nesneye yaklaşınca <b>E</b>, <b>Boşluk</b> ya da <b>Enter</b> tuşuna bas. Nesneye tıklayarak da ona yürüyebilir ve yakındayken etkileşime geçebilirsin.</p>` },
+  { baslik:"Kontroller", metin:`<p>Teknikeri <b>W, A, S, D</b> veya <b>ok tuşlarıyla</b> hareket ettir. Sahnede bir yere tıklarsan karakter oraya yürür.</p><p>Bir kişiye veya nesneye yaklaşınca <b>E</b>, <b>Boşluk</b> ya da <b>Enter</b> tuşuna bas. Mobilde sol alttaki <b>yön tuşlarıyla</b> yürüyüp yakındaki nesneler için sağ alttaki <b>Etkileşim</b> butonuna dokunabilirsin.</p>` },
   { baslik:"Klinikte hazırlık", metin:`<p>Önce çalan <b>telefona</b> gidip ihbarı dinle. Hayvanın türünü ve şikâyetini öğren.</p><p>Ardından açılan <b>malzeme dolabından</b> gerekli araç ve malzemeleri çantana seç. En fazla <b>${CANTA_KAPASITE} malzeme</b> taşıyabilirsin. Çantan hazır olunca çıkış kapısından çiftliğe git.</p>` },
   { baslik:"Çiftlikte görüşme", metin:`<p><b>Hasta sahibine</b> yaklaş ve sorular sorarak hayvanın geçmişini, beslenmesini ve belirtilerini öğren. Bu görüşmeye <b>anamnez</b> denir.</p><p>Daha sonra hasta hayvana yaklaş ve muayene ekranını aç. Öğrendiğin bilgileri <b>Defter</b> düğmesinden yeniden inceleyebilirsin.</p>` },
   { baslik:"Hayvanın muayenesi", metin:`<p>Önce sağdaki listeden bir <b>alet</b> seç; ardından hayvanın üzerindeki numaralı bölgeye veya altındaki bölge adına tıkla. <b>Elle Muayene</b> de kullanılabilir.</p><p>Bulguları sağdaki panelde ve Defter'de takip et. Her alet her bölgede anlamlı değildir; çantana almadığın aletleri kullanamazsın.</p>` },
@@ -1117,7 +1128,11 @@ kamu malı, CC0, CC BY ve CC BY-SA lisanslı kayıtlar.</p>
    ========================================================= */
 function baglat(){
   ikonlariBoya(document);
-  Dunya.kur($("#tuval"), $("#etkilesimIpucu"), etkilesim);
+  Dunya.kur($("#tuval"), $("#etkilesimIpucu"), etkilesim, {
+    btn: $("#btnMobilEtkilesim"),
+    yazi: $("#mobilEtkilesimYazi"),
+    dpad: $("#mobilDpad")
+  });
   Dunya.yukle();
 
   $("#girisSure").textContent = AYAR.sinavDakika;
